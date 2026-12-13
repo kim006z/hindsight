@@ -91,6 +91,20 @@ Design decisions worth naming:
 
 Hindsight never writes on its own. The only writes are the two buttons a person presses, and both are ordinary edits that user could make by hand.
 
+
+## Demo
+
+- Video (1:11, public): https://youtu.be/iQtV4ssI5hA
+- Devpost: https://devpost.com/software/hindsight-qx4bo6
+- Install instructions for judges: [docs/install.md](docs/install.md)
+
+| | |
+| --- | --- |
+| ![Issue panel](docs/shots/panel.png) | ![Decision ledger](docs/shots/ledger.png) |
+| Issue panel — the decision that already settled the question | Decision ledger across the project |
+| ![Duplicate clusters](docs/shots/clusters.png) | ![Knowledge map](docs/shots/knowledge.png) |
+| Duplicate clusters | Knowledge map |
+
 ## Privacy
 
 See [docs/privacy.md](docs/privacy.md). Short version: issue data is read as the signed-in user, cached inside Forge for ten minutes, and never sent to any third party. No LLM calls, no analytics, no external egress.
