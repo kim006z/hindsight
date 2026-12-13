@@ -163,7 +163,7 @@ export default function Panel() {
           <>
             <SignalCard signal={brief.signal} priorArt={brief.priorArt} />
 
-            {brief.signal.kind === 'redecision' || brief.signal.kind === 'duplicate' ? (
+            {['redecision', 'decided-before', 'duplicate'].includes(brief.signal.kind) ? (
               <div className="btn-row">
                 <button className="btn btn--primary" onClick={linkDuplicate} disabled={busy}>
                   Link as duplicate

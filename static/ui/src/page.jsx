@@ -167,7 +167,7 @@ function Knowledge({ knowledge }) {
               ))}
             </div>
             <div>
-              <Meter value={row.concentration} tone={row.busFactorRisk ? 'high' : 'accent'} />
+              <Meter value={row.concentration} tone={row.busFactorRisk ? 'high' : 'accent'} label="Concentration" />
               <div className="muted" style={{ fontSize: 11 }}>
                 {row.busFactorRisk ? 'single owner' : 'shared'}
               </div>
@@ -330,12 +330,12 @@ export default function Page() {
               </div>
             ) : null}
 
-            {!isEmptyProject && tab === 'ledger' ? (
+            {!isEmptyProject && !dashboard.sample && tab === 'ledger' ? (
               <Ledger decisions={dashboard.decisions} query={query} setQuery={setQuery} kind={kind} setKind={setKind} />
             ) : null}
-            {!isEmptyProject && tab === 'duplicates' ? <Clusters clusters={dashboard.clusters} /> : null}
-            {!isEmptyProject && tab === 'knowledge' ? <Knowledge knowledge={dashboard.knowledge} /> : null}
-            {!isEmptyProject && tab === 'gaps' ? <Gaps gaps={dashboard.gaps} /> : null}
+            {!isEmptyProject && !dashboard.sample && tab === 'duplicates' ? <Clusters clusters={dashboard.clusters} /> : null}
+            {!isEmptyProject && !dashboard.sample && tab === 'knowledge' ? <Knowledge knowledge={dashboard.knowledge} /> : null}
+            {!isEmptyProject && !dashboard.sample && tab === 'gaps' ? <Gaps gaps={dashboard.gaps} /> : null}
             {dashboard.sample ? (
               <>
                 <Ledger decisions={dashboard.decisions} query={query} setQuery={setQuery} kind={kind} setKind={setKind} />
@@ -347,7 +347,7 @@ export default function Page() {
 
             <div className="footer-note">
               <span>Analysis runs inside Forge. Nothing is sent outside your Atlassian site.</span>
-              <span>{dashboard.sample ? 'Sample project · 24 issues' : `${dashboard.summary.issues} issues`}</span>
+              <span>{dashboard.sample ? `Sample project · ${dashboard.summary.issues} issues` : `${dashboard.summary.issues} issues`}</span>
             </div>
           </>
         ) : null}

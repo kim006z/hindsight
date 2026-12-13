@@ -906,3 +906,44 @@ a:hover {
     gap: 4px;
   }
 }
+
+/* ---------- issue panel: compact chrome to fit Jira's app section ---------- */
+
+.hs--panel .hs-header {
+  padding: 8px 12px;
+}
+
+.hs--panel .hs-subtitle {
+  display: none;
+}
+
+.hs--panel .hs-body {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+
+.hs--panel .hs-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.hs--panel .hs-title {
+  font-size: 13px;
+}
+
+.hs--panel .signal {
+  padding: 10px 11px;
+  gap: 6px;
+}
+
+.hs--panel .signal__quote {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.hs--panel .btn {
+  padding: 5px 10px;
+  font-size: 12px;
+}

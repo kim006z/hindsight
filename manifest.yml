@@ -6,7 +6,7 @@ modules:
         function: resolver
       title: Hindsight
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
-      viewportSize: medium
+      viewportSize: xlarge
   jira:projectPage:
     - key: hindsight-project-page
       resource: page

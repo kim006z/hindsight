@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildIndex, findRelated, jaccard, overlap, recencyFactor, scorePair, similarPairs } from '../src/core/similarity.mjs';
+import { buildIndex, findRelated, jaccard, matchScore, overlap, recencyFactor, scorePair, similarPairs } from '../src/core/similarity.mjs';
 
 const issue = (overrides) => ({
   key: 'X-1',
@@ -97,6 +97,29 @@ describe('scorePair', () => {
   });
 });
 
+describe('matchScore', () => {
+  it('stretches the useful band without leaving 0..1', () => {
+    assert.equal(matchScore(0), 0);
+    assert.ok(matchScore(0.3) > 0.45 && matchScore(0.3) < 0.55);
+    assert.ok(matchScore(1) < 1);
+  });
+
+  it('is monotonic', () => {
+    let previous = -1;
+    for (const raw of [0, 0.1, 0.2, 0.3, 0.5, 0.8]) {
+      const value = matchScore(raw);
+      assert.ok(value > previous);
+      previous = value;
+    }
+  });
+
+  it('guards against junk input', () => {
+    assert.equal(matchScore(undefined), 0);
+    assert.equal(matchScore(-1), 0);
+    assert.ok(matchScore(4) <= 1);
+  });
+});
+
 describe('findRelated', () => {
   const target = issue({ key: 'T', summary: 'Refund retries create negative balances', text: 'refund retry idempotency negative balance', labels: ['payments'], components: ['Payments API'] });
   const close = issue({ key: 'A', summary: 'Capture retries create duplicate charges', text: 'capture retry idempotency duplicate charge', labels: ['payments'], components: ['Payments API'], resolution: 'Fixed' });
@@ -149,5 +172,31 @@ describe('similarPairs', () => {
     const a = issue({ key: 'A', summary: 'alpha', text: 'alpha' });
     const b = issue({ key: 'B', summary: 'beta', text: 'beta' });
     assert.deepEqual(similarPairs([a, b], { threshold: 0.9 }), []);
+  });
+});
+
+describe('placeholder issues', () => {
+  const placeholder = (key) => ({
+    key,
+    summary: `작업 ${key.slice(-1)}`,
+    text: '',
+    labels: [],
+    components: [],
+    parent: null,
+    updated: '2026-08-01T00:00:00.000Z',
+    resolution: null,
+  });
+
+  it('does not score two empty placeholder issues as similar', () => {
+    const index = buildIndex([placeholder('KAN-1'), placeholder('KAN-2')]);
+    const { score } = scorePair(placeholder('KAN-1'), placeholder('KAN-2'), index);
+    assert.ok(score < 0.2, `expected a low score, got ${score}`);
+  });
+
+  it('never clusters placeholder issues', () => {
+    const pairs = similarPairs([placeholder('KAN-1'), placeholder('KAN-2'), placeholder('KAN-3')], {
+      threshold: 0.2,
+    });
+    assert.deepEqual(pairs, []);
   });
 });

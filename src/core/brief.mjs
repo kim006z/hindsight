@@ -31,6 +31,7 @@ export function buildIssueBrief({ issue, candidates = [], commentsByKey = new Ma
       statusCategory: entry.issue.statusCategory ?? 'new',
       resolution: entry.issue.resolution ?? null,
       score: entry.score,
+      rawScore: entry.rawScore ?? entry.score,
       strength: entry.strength,
       reasons: entry.reasons,
       decided: entry.decided,
@@ -45,15 +46,15 @@ export function buildIssueBrief({ issue, candidates = [], commentsByKey = new Ma
   });
 
   const strongestDecided = priorArt
-    .filter((entry) => entry.decided && entry.score >= 0.3)
-    .sort((a, b) => b.score - a.score)[0];
+    .filter((entry) => entry.decided && entry.rawScore >= 0.28)
+    .sort((a, b) => b.rawScore - a.rawScore)[0];
 
   const strongestOpen = priorArt
-    .filter((entry) => !entry.decided && entry.score >= 0.34)
-    .sort((a, b) => b.score - a.score)[0];
+    .filter((entry) => !entry.decided && entry.rawScore >= 0.3)
+    .sort((a, b) => b.rawScore - a.rawScore)[0];
 
   let signal = { kind: 'fresh', title: 'No prior art found', detail: '' };
-  if (strongestDecided && strongestDecided.score >= 0.45) {
+  if (strongestDecided && strongestDecided.rawScore >= 0.42) {
     signal = {
       kind: 'redecision',
       title: 'This question has already been settled',
@@ -167,9 +168,10 @@ export function draftContextNote(brief) {
   if (signal.kind === 'redecision' || signal.kind === 'decided-before') {
     const entry = priorArt.find((item) => item.key === signal.issueKey);
     if (entry) {
-      lines.push(
-        `Context from ${entry.key} (${entry.status}${entry.resolution ? `, ${entry.resolution}` : ''}):`,
-      );
+      const state = entry.resolution && entry.resolution !== entry.status
+        ? `${entry.status}, ${entry.resolution}`
+        : entry.status;
+      lines.push(`Context from ${entry.key} (${state}):`);
       if (entry.decision) {
         lines.push(`> ${entry.decision.quote}`);
         lines.push(`— ${entry.decision.author}`);

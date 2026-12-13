@@ -59,6 +59,22 @@ export function recencyFactor(isoDate, now = DEFAULT_NOW()) {
 }
 
 /**
+ * Map a raw blended score onto the 0-1 "match" scale shown in the UI.
+ *
+ * Raw cosine over short Jira text sits low even for issues that answer the same
+ * question (0.3 is a strong match), which reads as noise to a person. The
+ * exponential curve keeps ordering intact - it never changes which issue wins -
+ * and only stretches the useful band so the number means what a reader expects.
+ *
+ * @param {number} raw 0..1 blended score
+ * @returns {number} 0..1
+ */
+export function matchScore(raw) {
+  const clamped = Math.min(1, Math.max(0, Number(raw) || 0));
+  return Math.round((1 - Math.exp(-2.2 * clamped)) * 1000) / 1000;
+}
+
+/**
  * Pre-compute IDF and per-issue vectors for a set of digests.
  *
  * @param {Array<{key: string, summary?: string, text?: string}>} digests
@@ -100,7 +116,14 @@ export function scorePair(a, b, index, options = {}) {
 
   const vectorA = index.vectors.get(a.key);
   const vectorB = index.vectors.get(b.key);
-  const text = cosine(vectorA, vectorB);
+  const tokensA = (index.terms.get(a.key) ?? []).length;
+  const tokensB = (index.terms.get(b.key) ?? []).length;
+
+  // "Task 1" and "Task 2" are not related just because they share a word.
+  // With almost no text there is nothing to be similar about, so the textual
+  // signal is heavily discounted and the structured signals have to carry it.
+  const thinText = Math.min(tokensA, tokensB) < 4;
+  const text = cosine(vectorA, vectorB) * (thinText ? 0.25 : 1);
 
   const commonTerms = sharedTerms(
     index.terms.get(a.key) ?? [],
@@ -174,7 +197,7 @@ export function findRelated(target, candidates, options = {}) {
 
     scored.push({
       issue: candidate,
-      score: Math.round(Math.min(1, adjusted) * 1000) / 1000,
+      score: matchScore(adjusted),
       rawScore: result.score,
       reasons: result.reasons,
       strength: result.strength,
@@ -196,6 +219,12 @@ export function similarPairs(digests, options = {}) {
   const pairs = [];
   for (let i = 0; i < digests.length; i += 1) {
     for (let j = i + 1; j < digests.length; j += 1) {
+      // Placeholder issues ("Task 1", "Task 2") carry too few terms to mean
+      // anything; clustering them would be noise on the dashboard.
+      const aTokens = (index.terms.get(digests[i].key) ?? []).length;
+      const bTokens = (index.terms.get(digests[j].key) ?? []).length;
+      if (Math.min(aTokens, bTokens) < 6) continue;
+
       const result = scorePair(digests[i], digests[j], index, { now });
       if (result.score >= threshold) {
         pairs.push({

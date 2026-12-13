@@ -20,10 +20,10 @@ export function Logo() {
   );
 }
 
-export function Meter({ value = 0, tone = 'accent' }) {
+export function Meter({ value = 0, tone = 'accent', label = 'Match' }) {
   const width = Math.max(3, Math.min(100, Math.round(value * 100)));
   return (
-    <div className="meter" title={`Match ${percent(value)}`}>
+    <div className="meter" title={`${label} ${percent(value)}`}>
       <div className="meter__track">
         <div className={`meter__fill ${tone === 'high' ? 'meter__fill--high' : ''}`} style={{ width: `${width}%` }} />
       </div>

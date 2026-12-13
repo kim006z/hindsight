@@ -128,6 +128,23 @@ describe('draftContextNote', () => {
     assert.match(note, /Related work:/);
   });
 
+  it('does not repeat the status when it equals the resolution', () => {
+    const note = draftContextNote({
+      signal: { kind: 'redecision', issueKey: 'X-1' },
+      priorArt: [
+        {
+          key: 'X-1',
+          status: 'Done',
+          resolution: 'Done',
+          summary: 'Capture retries',
+          decision: { quote: 'We decided to use a key.', author: 'Mina' },
+        },
+      ],
+      decisions: [],
+    });
+    assert.match(note, /Context from X-1 \(Done\)/);
+  });
+
   it('says so when there is nothing to cite', () => {
     const note = draftContextNote({
       signal: { kind: 'fresh' },
