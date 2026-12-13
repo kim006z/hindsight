@@ -1,0 +1,20 @@
+{
+  "name": "hindsight-for-jira",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hindsight for Jira \u2014 surface the decisions a project already made, before someone makes them again.",
+  "license": "MIT",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:report": "node --test --test-reporter=spec tests/*.test.mjs",
+    "build:ui": "npm --prefix static/ui run build",
+    "verify": "npm run test && npm run build:ui",
+    "lint": "node --check src/index.js && node --check src/service.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/resolver": "^2.0.2"
+  }
+}

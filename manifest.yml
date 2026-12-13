@@ -1,0 +1,35 @@
+modules:
+  jira:issuePanel:
+    - key: hindsight-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      title: Hindsight
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+      viewportSize: medium
+  jira:projectPage:
+    - key: hindsight-project-page
+      resource: page
+      resolver:
+        function: resolver
+      title: Hindsight
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: panel
+    path: static/ui/dist/panel
+  - key: page
+    path: static/ui/dist/page
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/f401247e-485e-4962-9766-20ae2817c24e
